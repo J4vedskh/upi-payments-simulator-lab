@@ -22,6 +22,7 @@ The rolling branch `codex/daily-progress` is intended to make one real improveme
 - [x] Expose bounded synchronous publication invocation outcome metrics.
 - [x] Observe asynchronous Kafka send acknowledgements with bounded outcome metrics.
 - [x] Render the versioned OpenAPI contract through a read-only GitHub Pages explorer.
+- [x] Verify Kafka-to-ledger consumption and replay with an embedded broker in Maven tests.
 
 ## Near-Term Improvements
 
