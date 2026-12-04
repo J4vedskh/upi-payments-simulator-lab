@@ -70,6 +70,9 @@ without blocking the `202` response. Its bounded acknowledgement metric records
 future completion as `success` or `failure`; it does not imply ledger consumption,
 retry, durable recovery, or exactly-once delivery.
 
+The Kafka producer failure log includes the exception type. It omits the
+payment record key, payload, and broker exception message.
+
 ## Profiles
 
 | Profile | Behavior |
