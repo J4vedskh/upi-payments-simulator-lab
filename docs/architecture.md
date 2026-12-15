@@ -73,6 +73,24 @@ retry, durable recovery, or exactly-once delivery.
 The Kafka producer failure log includes the exception type. It omits the
 payment record key, payload, and broker exception message.
 
+### Payment producer tracing
+
+The payment service's optional `tracing` profile enables OpenTelemetry and
+Kafka producer observation. Start it with `kafka,tracing` to propagate W3C
+`traceparent` headers on payment events. The profile disables baggage
+propagation. The regular payment-service profiles keep tracing and OTLP export
+off.
+
+Set `UPI_OTLP_TRACES_ENDPOINT` to an authorized OTLP HTTP trace endpoint.
+It defaults to `http://127.0.0.1:4318/v1/traces`. Set
+`UPI_TRACE_SAMPLING_PROBABILITY` between 0 and 1 to control sampling. It
+defaults to 0.1.
+
+The Docker-free test matches the producer span to the header on a real
+embedded Kafka record using an in-memory exporter. It checks that the
+producer span's attributes omit the payment ID, VPAs and amount. Ledger
+trace propagation and collector delivery require separate verification.
+
 ## Profiles
 
 | Profile | Behavior |
