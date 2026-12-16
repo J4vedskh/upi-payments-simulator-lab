@@ -9,6 +9,12 @@ spring:
       fail-on-unknown-properties: true
 
 management:
+  tracing:
+    enabled: false
+  otlp:
+    tracing:
+      export:
+        enabled: false
   endpoints:
     web:
       exposure:
