@@ -25,6 +25,7 @@ The rolling branch `codex/daily-progress` is intended to make one real improveme
 - [x] Verify Kafka-to-ledger consumption and replay with an embedded broker in Maven tests.
 - [x] Verify payment submission publishes a ledger-readable event and records broker acknowledgement using embedded Kafka.
 - [x] Add opt-in payment producer tracing and verify OpenTelemetry trace context propagation into Kafka.
+- [x] Verify that the ledger continues incoming W3C trace context when consuming a payment event.
 
 ## Near-Term Improvements
 
@@ -32,7 +33,7 @@ The rolling branch `codex/daily-progress` is intended to make one real improveme
 | --- | --- | --- |
 | P1 | Add PostgreSQL persistence for payments and ledger entries | Makes the simulator closer to real payment platforms |
 | P1 | Add Testcontainers for Kafka integration tests | Verifies the event path beyond unit tests |
-| P2 | Propagate the payment trace through transaction-ledger consumption and verify it with a collector | Connects payment and ledger processing in the same trace |
+| P2 | Verify payment and ledger trace delivery to a live OTLP collector | Confirms that both services appear in the same collected trace |
 | P3 | Add Helm chart and Minikube walkthrough | Strengthens platform engineering presentation |
 
 ## Automation Rules
