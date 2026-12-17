@@ -26,6 +26,7 @@ The rolling branch `codex/daily-progress` is intended to make one real improveme
 - [x] Verify payment submission publishes a ledger-readable event and records broker acknowledgement using embedded Kafka.
 - [x] Add opt-in payment producer tracing and verify OpenTelemetry trace context propagation into Kafka.
 - [x] Verify that the ledger continues incoming W3C trace context when consuming a payment event.
+- [x] Verify that the ledger exports its Kafka consumer span in an OTLP HTTP protobuf request.
 
 ## Near-Term Improvements
 
