@@ -93,8 +93,10 @@ producer span's attributes omit the payment ID, VPAs and amount.
 The ledger also supports `kafka,tracing`. Its listener extracts the W3C trace
 context and creates a child consumer span. Both services use the same OTLP
 endpoint and sampling settings described above. The embedded Kafka ledger test
-uses a synthetic incoming `traceparent` to verify the consumer span's remote
-parent, the recorded ledger entry, and the absence of payment attributes.
+starts with a synthetic incoming `traceparent` and verifies the ledger entry.
+A loopback HTTP receiver decodes the ledger's OTLP protobuf request to
+`/v1/traces` and checks the service name, consumer span, remote parent and
+absence of payment details in the span attributes.
 Delivery from both services to a live OTLP collector remains to be verified.
 
 ## Profiles
