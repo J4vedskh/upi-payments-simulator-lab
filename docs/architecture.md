@@ -86,9 +86,10 @@ It defaults to `http://127.0.0.1:4318/v1/traces`. Set
 `UPI_TRACE_SAMPLING_PROBABILITY` between 0 and 1 to control sampling. It
 defaults to 0.1.
 
-The Docker-free test matches the producer span to the header on a real
-embedded Kafka record using an in-memory exporter. It checks that the
-producer span's attributes omit the payment ID, VPAs and amount.
+The payment service test runs with embedded Kafka and decodes the producer's
+OTLP protobuf request at a loopback HTTP receiver. It checks the service
+name and matches the exported producer span to the Kafka header and its
+parent trace. The span omits the payment ID, VPAs and amount.
 
 The ledger also supports `kafka,tracing`. Its listener extracts the W3C trace
 context and creates a child consumer span. Both services use the same OTLP
