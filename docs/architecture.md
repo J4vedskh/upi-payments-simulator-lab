@@ -98,7 +98,13 @@ starts with a synthetic incoming `traceparent` and verifies the ledger entry.
 A loopback HTTP receiver decodes the ledger's OTLP protobuf request to
 `/v1/traces` and checks the service name, consumer span, remote parent and
 absence of payment details in the span attributes.
-Delivery from both services to a live OTLP collector remains to be verified.
+
+A local smoke check runs both services together against embedded Kafka. A
+loopback receiver verifies that the HTTP server, Kafka producer, and ledger
+consumer spans belong to the same trace, with the producer as the consumer's
+parent. Delivery to a live collector remains open. Follow the
+[payment-to-ledger trace check](runbook.md#verify-a-payment-to-ledger-trace)
+to verify an authorized development environment.
 
 ## Profiles
 
