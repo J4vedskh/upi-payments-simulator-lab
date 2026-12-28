@@ -97,6 +97,57 @@ mvn -pl payment-service spring-boot:run -Dspring-boot.run.profiles=kafka
 mvn -pl transaction-ledger spring-boot:run -Dspring-boot.run.profiles=kafka
 ```
 
+## Verify a Payment-to-Ledger Trace
+
+Use the same authorized Kafka broker for the payment service and ledger.
+Start both with the `kafka,tracing` profiles and point
+`UPI_OTLP_TRACES_ENDPOINT` on both services to the same OTLP HTTP endpoint
+ending in `/v1/traces`.
+
+Submit a synthetic payment. Replace the loopback URLs if your development
+services listen elsewhere.
+
+```powershell
+$paymentBase = 'http://127.0.0.1:8081'
+$ledgerBase = 'http://127.0.0.1:8082'
+$traceId = [guid]::NewGuid().ToString('N')
+$clientSpanId = [guid]::NewGuid().ToString('N').Substring(0, 16)
+$headers = @{
+    'Idempotency-Key' = "trace-smoke-$traceId"
+    traceparent = "00-$traceId-$clientSpanId-01"
+}
+$body = @{
+    payerVpa = 'alice@upi'
+    payeeVpa = 'merchant@upi'
+    amount = 249.50
+    currency = 'INR'
+    channel = 'MOBILE'
+} | ConvertTo-Json
+$payment = Invoke-RestMethod -Method Post -Uri "$paymentBase/api/payments" `
+    -ContentType 'application/json' -Headers $headers -Body $body
+$payment
+$traceId
+```
+
+Confirm the payment is `ACCEPTED`. Allow the Kafka event to reach the ledger,
+then look up the same payment ID. The response should also show `ACCEPTED`
+and match the submitted amount.
+
+```powershell
+Invoke-RestMethod -Uri "$ledgerBase/api/ledger/$($payment.paymentId)"
+```
+
+Find `$traceId` in the trace backend.
+
+1. The `payment-service` HTTP server span begins the request branch. Its parent ID matches `$clientSpanId` if the backend displays it. The synthetic client span exists only in the request header.
+2. The payment Kafka producer span descends from the HTTP server span.
+3. The `transaction-ledger` Kafka consumer span names the producer span as its parent.
+4. The Kafka span attributes omit the payment ID, VPAs, and amount.
+
+Record the trace ID, payment and ledger results, and producer and consumer
+span IDs. The local smoke check uses embedded Kafka and a loopback OTLP
+receiver. Run the checks against the live backend to qualify collector delivery.
+
 ## Run With JWT Security
 
 The default profile remains permit-all. Secure mode protects only payment submission;
